@@ -44,17 +44,33 @@ function LoginPage() {
       setError(signInError.message);
       return;
     }
-    const { data: profile } = await supabase.from("profiles").select("banned, ban_reason").eq("id", signInData.user.id).maybeSingle();
-    if (profile?.banned) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("activated, banned, ban_reason")
+      .eq("id", signInData.user.id)
+      .eq("app_origin", "1vela")
+      .maybeSingle();
+    if (profileError) {
+      await supabase.auth.signOut();
+      setLoading(false);
+      setError("Imeshindikana kuthibitisha akaunti yako. Jaribu tena.");
+      return;
+    }
+    if (!profile) {
+      await supabase.auth.signOut();
+      setLoading(false);
+      setError("Akaunti hii haijasajiliwa kwenye 1Vela.");
+      return;
+    }
+    if (profile.banned) {
       await supabase.auth.signOut();
       setLoading(false);
       setError(profile.ban_reason || "Akaunti yako imezuiwa na admin.");
       return;
     }
-    const { data: activationProfile } = await supabase.from("profiles").select("activated").eq("id", signInData.user.id).maybeSingle();
     setLoading(false);
     window.localStorage.setItem("vela:has-account", "true");
-    navigate({ to: activationProfile?.activated ? "/account" : "/payment" });
+    navigate({ to: profile.activated ? "/account" : "/payment" });
   }
 
   return (

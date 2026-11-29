@@ -23,14 +23,24 @@ export function SiteHeader() {
     supabase.auth.getSession().then(async ({ data }) => {
       setSignedIn(Boolean(data.session));
       if (data.session?.user) {
-        const { data: profile } = await supabase.from("profiles").select("balance").eq("id", data.session.user.id).maybeSingle();
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("balance")
+          .eq("id", data.session.user.id)
+          .eq("app_origin", "1vela")
+          .maybeSingle();
         setBalance(Number(profile?.balance ?? 0));
       }
     });
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, session) => {
       setSignedIn(Boolean(session));
       if (session?.user) {
-        const { data: profile } = await supabase.from("profiles").select("balance").eq("id", session.user.id).maybeSingle();
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("balance")
+          .eq("id", session.user.id)
+          .eq("app_origin", "1vela")
+          .maybeSingle();
         setBalance(Number(profile?.balance ?? 0));
       } else {
         setBalance(0);
@@ -47,6 +57,7 @@ export function SiteHeader() {
         .from("profiles")
         .select("balance")
         .eq("id", data.user.id)
+        .eq("app_origin", "1vela")
         .maybeSingle();
       setBalance(Number(profile?.balance ?? 0));
     };

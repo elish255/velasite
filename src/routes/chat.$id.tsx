@@ -265,6 +265,7 @@ function ChatPage() {
           .from("profiles")
           .select("activated, banned, ban_reason")
           .eq("id", data.user.id)
+          .eq("app_origin", "1vela")
           .maybeSingle();
         if (profile?.banned) {
           await supabase.auth.signOut();
@@ -312,6 +313,7 @@ function ChatPage() {
         .from("profiles")
         .select("activated, banned")
         .eq("id", data.user.id)
+        .eq("app_origin", "1vela")
         .maybeSingle();
       if (profile?.banned) {
         await supabase.auth.signOut();
