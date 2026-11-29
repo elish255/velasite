@@ -206,6 +206,7 @@ export type Database = {
       profiles: {
         Row: {
           activated: boolean
+          app_origin: string
           balance: number
           country: string
           created_at: string
@@ -217,6 +218,7 @@ export type Database = {
         }
         Insert: {
           activated?: boolean
+          app_origin?: string
           balance?: number
           country?: string
           created_at?: string
@@ -228,6 +230,7 @@ export type Database = {
         }
         Update: {
           activated?: boolean
+          app_origin?: string
           balance?: number
           country?: string
           created_at?: string

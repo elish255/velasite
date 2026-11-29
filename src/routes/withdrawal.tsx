@@ -45,6 +45,7 @@ function WithdrawalPage() {
       .from("profiles")
       .select("balance, activated, banned")
       .eq("id", auth.user.id)
+      .eq("app_origin", "1vela")
       .maybeSingle();
 
     if (profileError || !profile) {

@@ -113,7 +113,7 @@ function AdminPage() {
     const [{ data: paymentRows, error: paymentError }, { data: automaticRows, error: automaticError }, { data: profileRows, error: profileError }, { data: withdrawalRows, error: withdrawalError }] = await Promise.all([
       supabase.from("payment_requests").select("id, user_id, phone, amount, status, created_at, provider, provider_reference, provider_status, paid_at").order("created_at", { ascending: false }),
       supabase.from("automatic_payments").select("id, user_id, order_id, amount, currency, phone, status, provider_status, created_at, updated_at").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("id, full_name, phone, balance, activated, banned, ban_reason").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("id, full_name, phone, balance, activated, banned, ban_reason").eq("app_origin", "1vela").order("created_at", { ascending: false }),
       supabase.from("withdrawal_requests").select("id, user_id, amount, fee, payout_amount, phone, status, created_at, provider_reference, provider_status").order("created_at", { ascending: false }),
     ]);
     if (paymentError) toast.error(paymentError.message);

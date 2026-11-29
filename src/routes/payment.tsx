@@ -60,7 +60,7 @@ function PaymentPage() {
     if (!userId) return;
     const check = async () => {
       const [{ data: profile }, { data: manual }] = await Promise.all([
-        supabase.from("profiles").select("activated,phone").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("activated,phone").eq("id", userId).eq("app_origin", "1vela").maybeSingle(),
         supabase.from("payment_requests").select("id,phone,amount,status,provider,provider_reference,provider_status,provider_checkout_url,paid_at")
           .eq("user_id", userId).eq("provider", "manual").order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);

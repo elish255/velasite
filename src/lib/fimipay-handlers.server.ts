@@ -29,7 +29,7 @@ async function saveProviderResult(requestId: string, result: ReturnType<typeof n
   }
   const { data: payment } = await supabaseAdmin.from("payment_requests").update(patch).eq("id", requestId).select("id,user_id,status,amount,phone,provider_reference,provider_status,provider_checkout_url,paid_at").maybeSingle();
   if (success && payment) {
-    await supabaseAdmin.from("profiles").update({ activated: true }).eq("id", payment.user_id).eq("banned", false);
+    await supabaseAdmin.from("profiles").update({ activated: true }).eq("id", payment.user_id).eq("app_origin", "1vela").eq("banned", false);
     await supabaseAdmin.from("notifications").insert({ user_id: payment.user_id, title: "Malipo yamepokelewa", message: "Malipo yako yamehakikishwa. Account yako imewashwa." });
   }
   return payment;
@@ -48,7 +48,7 @@ export async function handleFimipayPayment(request: Request) {
 
   const [{ data: userData }, { data: profile, error: profileError }] = await Promise.all([
     auth.supabase.auth.getUser(),
-    auth.supabase.from("profiles").select("full_name,phone,activated,banned").eq("id", auth.userId).maybeSingle(),
+    auth.supabase.from("profiles").select("full_name,phone,activated,banned").eq("id", auth.userId).eq("app_origin", "1vela").maybeSingle(),
   ]);
   if (profileError || !profile) return json({ error: "Profile not found" }, 404);
   if (profile.banned) return json({ error: "Akaunti yako imezuiwa." }, 403);
@@ -168,7 +168,7 @@ export async function handleFimipayWithdrawal(request: Request) {
   if (!["pending", "processing"].includes(withdrawal.status)) return json({ error: "Withdrawal already reviewed" }, 400);
 
   const [{ data: profile }, { data: authUser }] = await Promise.all([
-    supabaseAdmin.from("profiles").select("full_name, banned").eq("id", withdrawal.user_id).maybeSingle(),
+    supabaseAdmin.from("profiles").select("full_name, banned").eq("id", withdrawal.user_id).eq("app_origin", "1vela").maybeSingle(),
     supabaseAdmin.auth.admin.getUserById(withdrawal.user_id),
   ]);
   if (!profile || profile.banned) return json({ error: "User is not eligible for payout" }, 400);

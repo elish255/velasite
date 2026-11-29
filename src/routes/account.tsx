@@ -74,6 +74,7 @@ function AccountPage() {
       .from("profiles")
       .select("full_name, phone, balance, activated, banned, ban_reason")
       .eq("id", user.id)
+      .eq("app_origin", "1vela")
       .maybeSingle();
 
     if (profileError || !row) {
